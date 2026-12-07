@@ -10,6 +10,13 @@ android {
         versionCode 1
         versionName '0.1.0'
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty "user.home", System.getenv("HOME") ?: System.getProperty("user.home")
+            systemProperty "robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2"
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -20,4 +27,5 @@ dependencies {
     implementation 'androidx.media3:media3-session:1.8.0'
     implementation "androidx.annotation:annotation:1.9.1"
     testImplementation 'junit:junit:4.13.2'
+    testImplementation "org.robolectric:robolectric:4.15.1"
 }
