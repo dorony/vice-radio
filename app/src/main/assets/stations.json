@@ -1,0 +1,169 @@
+{
+  "stations": [
+    {
+      "id": "afrobank-fm",
+      "name": "AfroBank FM",
+      "genre": "African music",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "back-country-radio",
+      "name": "Back Country Radio",
+      "genre": "Country",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "circoloco-records-radio",
+      "name": "CircoLoco Records Radio",
+      "genre": "House and techno",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "cocoteo-fm",
+      "name": "Cocoteo FM",
+      "genre": "Modern Latin",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "dirty-south-classics",
+      "name": "Dirty South Classics",
+      "genre": "Southern hip-hop",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "emotion-98-3",
+      "name": "Emotion 98.3",
+      "genre": "Power ballads",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "flash-fm",
+      "name": "Flash FM",
+      "genre": "Pop",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "gloriana-blues-radio",
+      "name": "Gloriana Blues Radio",
+      "genre": "Blues",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "honey-fm",
+      "name": "Honey FM",
+      "genre": "R&B",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "kaleidoscope-fm",
+      "name": "Kaleidoscope FM",
+      "genre": "Synth-pop and global pop",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "leonida-jazz-radio",
+      "name": "Leonida Jazz Radio",
+      "genre": "Jazz",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "radio-la-ola",
+      "name": "Radio La Ola",
+      "genre": "Salsa",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "radio-on-u",
+      "name": "Radio On-U",
+      "genre": "Reggae",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "stockyard-fm",
+      "name": "Stockyard FM",
+      "genre": "Electronic and party music",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "symphony-fm",
+      "name": "Symphony FM",
+      "genre": "Classical",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "the-chamber-106-6",
+      "name": "The Chamber 106.6",
+      "genre": "Metal",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "the-vault-radio",
+      "name": "The Vault Radio",
+      "genre": "Electronic",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "vice-city-rap-radio",
+      "name": "Vice City Rap Radio",
+      "genre": "Hip-hop",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "vice-city-fm",
+      "name": "Vice City FM",
+      "genre": "1980s music",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "v-rock",
+      "name": "V-Rock",
+      "genre": "Rock",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "worldwide-fm",
+      "name": "Worldwide FM",
+      "genre": "Jazz, soul and club music",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "the-wipe",
+      "name": "The Wipe",
+      "genre": "Talk radio",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "wktt",
+      "name": "WKTT",
+      "genre": "Talk radio",
+      "source": "https://www.rockstargames.com/VI/credits"
+    },
+    {
+      "id": "demo-neon-drive",
+      "name": "Neon Drive",
+      "genre": "Original demo",
+      "source": "",
+      "demo": true,
+      "asset": "demo/neon-drive.mp3",
+      "durationMs": 30000
+    },
+    {
+      "id": "demo-after-hours",
+      "name": "After Hours",
+      "genre": "Original demo",
+      "source": "",
+      "demo": true,
+      "asset": "demo/after-hours.mp3",
+      "durationMs": 30000
+    },
+    {
+      "id": "demo-coastline",
+      "name": "Coastline",
+      "genre": "Original demo",
+      "source": "",
+      "demo": true,
+      "asset": "demo/coastline.mp3",
+      "durationMs": 30000
+    }
+  ]
+}
