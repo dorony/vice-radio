@@ -19,7 +19,7 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=34, application=Application.class)
 public class RadioScreenTest {
-    @Test public void flashPresetOpensSpotifyRatherThanImportingAStream() {
+    @Test public void flashPresetKeepsSpotifyAvailableAlongsideNativeStreaming() {
         try (var screen=Robolectric.buildActivity(MainActivity.class).create()) {
             MainActivity a=screen.get();
             View decor=a.getWindow().getDecorView();

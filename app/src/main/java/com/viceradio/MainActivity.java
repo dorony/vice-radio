@@ -123,7 +123,7 @@ public final class MainActivity extends Activity {
         now=label("Pick a station",28,WHITE,true);now.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
         now.setMaxLines(1); now.setEllipsize(TextUtils.TruncateAt.END);now.setPadding(0,dp(8),0,0);
         receiver.addView(now);
-        status=label("Try a demo or load your own music.",13,MUTED,false);
+        status=label("Pick a station to go on air.",13,MUTED,false);
         receiver.addView(status);
         meter=new DialMeter(this); LinearLayout.LayoutParams met=new LinearLayout.LayoutParams(-1,dp(60));met.topMargin=dp(7);receiver.addView(meter,met);
 
@@ -187,6 +187,7 @@ public final class MainActivity extends Activity {
         rows.removeAllViews();
         section("01 / ON THE DIAL","Available now");
         for(Stations.Station station:stations.playable()) append(station,true);
+        if(stations.playable().size()==stations.catalog.size()) return;
         section("02 / LEONIDA FREQUENCIES","GTA VI station catalog");
         TextView tip=label("Use Sources to find station songs or add your audio.",13,MUTED,false);
         tip.setPadding(0,0,0,dp(7));rows.addView(tip);
@@ -208,7 +209,9 @@ public final class MainActivity extends Activity {
         line.addView(tile,new LinearLayout.LayoutParams(dp(48),dp(48)));
         LinearLayout info=column(); info.setPadding(dp(10),dp(6),dp(4),dp(6));
         TextView stationName=label(station.name(),16,WHITE,true);stationName.setMaxLines(2);info.addView(stationName);
-        TextView stationGenre=label(station.genre()+(playable&&!station.demo()?" · Imported":""),12,MUTED,false);
+        boolean imported=!station.demo()&&!stations.localClips(station).isEmpty();
+        String source=imported?" · Imported":(playable&&!station.demo()?" · Online":"");
+        TextView stationGenre=label(station.genre()+source,12,MUTED,false);
         stationGenre.setMaxLines(1);stationGenre.setEllipsize(TextUtils.TruncateAt.END);info.addView(stationGenre);
         line.addView(info,new LinearLayout.LayoutParams(0,-2,1));
         if(playable) {
@@ -217,9 +220,9 @@ public final class MainActivity extends Activity {
             line.addView(tune,new LinearLayout.LayoutParams(dp(54),dp(48)));
         }
         if(!station.demo()) {
-            TextView importKey=key(playable?"EDIT":"SOURCES",()->{if(playable) manage(station); else stationSources(station);});
-            importKey.setContentDescription((playable?"Manage ":"Sources for ")+station.name());
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(playable?48:79),dp(48)); lp.leftMargin=dp(4); line.addView(importKey,lp);
+            TextView importKey=key("SOURCES",()->stationSources(station));
+            importKey.setContentDescription("Sources for "+station.name());
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(79),dp(48)); lp.leftMargin=dp(4); line.addView(importKey,lp);
         }
         rows.addView(line,card);
     }
@@ -228,23 +231,22 @@ public final class MainActivity extends Activity {
         List<String> options=new ArrayList<>();
         List<Runnable> actions=new ArrayList<>();
         if(url!=null) { options.add("Songs on Spotify · fan playlist"); actions.add(()->openUrl(url)); }
+        if(GtaMusic.station(station.id())!=null) {
+            options.add("GTA Music · browser player"); actions.add(()->openUrl(GtaMusic.PAGE));
+        }
         options.add("Add audio from this phone"); actions.add(()->pickAudio(station));
+        if(!stations.localClips(station).isEmpty()) {
+            options.add("Remove imported audio"); actions.add(()->removeLocalAudio(station));
+        }
         options.add("Rockstar’s station credits"); actions.add(()->openUrl(station.source()));
         new AlertDialog.Builder(this).setTitle(station.name()).setItems(options.toArray(new String[0]),
             (dialog,which)->actions.get(which).run()).setNegativeButton("Cancel",null).show();
     }
-    private void manage(Stations.Station station) {
-        String url=MusicLinks.playlist(station.id());
-        List<String> options=new ArrayList<>(Arrays.asList("Replace program","Remove program"));
-        if(url!=null) options.add("Songs on Spotify · fan playlist");
-        new AlertDialog.Builder(this).setTitle(station.name()).setItems(options.toArray(new String[0]),(dialog,which)->{
-            if(which==0) pickAudio(station);
-            else if(which==2) openUrl(url);
-            else new AlertDialog.Builder(this).setTitle("Remove imported audio?").setMessage("Your original files won’t be changed.")
-                .setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,w)->{
-                    try { stations.clear(station); refresh(station.id()); } catch(Exception e) { toast(e.getMessage()); }
-                }).show();
-        }).show();
+    private void removeLocalAudio(Stations.Station station) {
+        new AlertDialog.Builder(this).setTitle("Remove imported audio?").setMessage("Your original files won’t be changed.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,w)->{
+                try { stations.clear(station); refresh(station.id()); } catch(Exception e) { toast(e.getMessage()); }
+            }).show();
     }
     private void pickAudio(Stations.Station station) {
         if(importing) { toast("Another program is importing."); return; }
@@ -302,10 +304,13 @@ public final class MainActivity extends Activity {
         pilot.setText(slot<0?"RX / 00":String.format(Locale.ROOT,"RX / %02d",slot+1));
         onAir.setText(ready?"●  ON AIR":"◇  STANDBY");
         onAir.setTextColor(tone);
-        if(controller.getPlayerError()!=null) status.setText("Could not play this audio. Try replacing the file.");
-        else if(station==null) status.setText("Try a demo or load your own music.");
+        var audio=current==null?null:current.localConfiguration;
+        boolean online=audio!=null?GtaMusic.isOnline(audio.uri):
+                station!=null&&!station.demo()&&stations.localClips(station).isEmpty()&&GtaMusic.station(station.id())!=null;
+        if(controller.getPlayerError()!=null) status.setText(online?"GTA Music is unavailable. Check your connection or try another station.":"Could not play this audio.");
+        else if(station==null) status.setText("Pick a station to go on air.");
         else if(ready && controller.getPlaybackState()==Player.STATE_BUFFERING) status.setText("Tuning…");
-        else status.setText((ready?"On air":"Paused")+(station.demo()?"  •  Original demo":"  •  Your audio"));
+        else status.setText((ready?"On air":"Paused")+(station.demo()?"  •  Original demo":online?"  •  GTA Music":"  •  Your audio"));
         play.setText(ready?"Ⅱ  PAUSE":"▶  PLAY"); play.setContentDescription(ready?"Pause":"Play");
     }
     private void toast(String text){ Toast.makeText(this,TextUtils.isEmpty(text)?"Could not finish the import.":text,Toast.LENGTH_LONG).show(); }

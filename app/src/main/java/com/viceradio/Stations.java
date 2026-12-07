@@ -47,6 +47,13 @@ final class Stations {
         catch (Exception e) { return new JSONArray(); }
     }
     List<Clip> clips(Station s) {
+        List<Clip> local = localClips(s);
+        if (!local.isEmpty() || s == null) return local;
+        var station = GtaMusic.station(s.id());
+        return station == null ? Collections.emptyList()
+                : Collections.singletonList(new Clip(station.uri(), "GTA Music · fan broadcast", station.durationMs()));
+    }
+    List<Clip> localClips(Station s) {
         if (s == null) return Collections.emptyList();
         if (s.demo()) return Collections.singletonList(new Clip(Uri.parse("asset:///" + s.asset()), "Original demo • " + s.name(), s.duration()));
         JSONArray a = records(s.id());

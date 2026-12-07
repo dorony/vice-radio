@@ -77,7 +77,10 @@ public final class RadioService extends MediaLibraryService {
                     .setDisplayTitle(s.name()).setGenre(s.genre()).build();
             items.add(new MediaItem.Builder().setMediaId(s.id()).setUri(clip.uri()).setMediaMetadata(m).build());
         }
-        return new Program(s,items,BroadcastClock.at(s.id(),System.currentTimeMillis(),lengths));
+        long now=System.currentTimeMillis();
+        var cue=clips.size()==1 && GtaMusic.isOnline(clips.get(0).uri())
+                ? GtaMusic.cue(now,lengths[0]) : BroadcastClock.at(s.id(),now,lengths);
+        return new Program(s,items,cue);
     }
     private void picked(Program p) {
         current=p.station.id();
@@ -172,7 +175,7 @@ public final class RadioService extends MediaLibraryService {
         }
         @Override public ListenableFuture<LibraryResult<MediaItem>> onGetItem(MediaLibrarySession session,
                 MediaSession.ControllerInfo info,String id) {
-            MediaItem item=ROOT.equals(id)?folder(ROOT,"Vice Radio"):READY.equals(id)?folder(READY,"My stations"):
+            MediaItem item=ROOT.equals(id)?folder(ROOT,"Vice Radio"):READY.equals(id)?folder(READY,"GTA VI stations"):
                     DEMOS.equals(id)?folder(DEMOS,"Original demo stations"):null;
             if(item==null) {
                 Stations.Station s=stations.get(id);
@@ -185,7 +188,7 @@ public final class RadioService extends MediaLibraryService {
             List<MediaItem> list=new ArrayList<>();
             if(ROOT.equals(parent)) {
                 List<Stations.Station> ready=stations.playable();
-                if(ready.stream().anyMatch(s -> !s.demo())) list.add(folder(READY,"My stations"));
+                if(ready.stream().anyMatch(s -> !s.demo())) list.add(folder(READY,"GTA VI stations"));
                 list.add(folder(DEMOS,"Original demo stations"));
             } else if(READY.equals(parent)||DEMOS.equals(parent)) {
                 for(Stations.Station s:stations.playable()) if(s.demo()==DEMOS.equals(parent)) list.add(stationItem(s));
