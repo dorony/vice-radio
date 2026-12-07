@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -24,12 +26,18 @@ import java.util.concurrent.ExecutorService;
 
 public final class MainActivity extends Activity {
     private static final int IMPORT = 21;
-    private static final int INK=0xff131222, PANEL=0xff222038, MUTED=0xffb8b2cf, WHITE=0xfff9f5ff, PINK=0xffff82c6, MINT=0xff76ebd7;
+    private static final int INK=0xff0f0b1d, PANEL=0xff1c142b, MUTED=0xffc1b4d2, WHITE=0xfffff3e6, PINK=0xffff6da8, MINT=0xff75f2d4;
+    private static final int LINE=0xff46304d, GOLD=0xffffb170;
+    private static final String SPOTIFY="https://spotify.link/grandtheftauto";
+    private static final String FLASH=MusicLinks.playlist("flash-fm");
+    private static final String PREVIEWS="https://www.rockstargames.com/VI/music";
+    private static final String BUY="https://support.apple.com/en-il/118286";
     private static final ExecutorService IMPORTER=Executors.newSingleThreadExecutor();
     private Stations stations;
     private ListenableFuture<MediaController> future;
     private MediaController controller;
-    private TextView now, status, play;
+    private TextView now, status, play, onAir, pilot;
+    private DialMeter meter;
     private LinearLayout rows;
     private String pending;
     private boolean importing;
@@ -70,90 +78,168 @@ public final class MainActivity extends Activity {
 
     private void setScreen() {
         ScrollView scroll=new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(INK);
+        scroll.setFillViewport(true); scroll.setBackgroundColor(INK); scroll.setClipToPadding(false);
         LinearLayout screen=column();
-        screen.setPadding(dp(22),dp(20),dp(22),dp(25));
         screen.setOnApplyWindowInsetsListener((v,i)->{
-            v.setPadding(dp(22)+i.getSystemWindowInsetLeft(),dp(20)+i.getSystemWindowInsetTop(),
-                dp(22)+i.getSystemWindowInsetRight(),dp(25)+i.getSystemWindowInsetBottom());
+            v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
+                i.getSystemWindowInsetRight(),dp(20)+i.getSystemWindowInsetBottom());
             return i;
         });
-        scroll.addView(screen);
-        setContentView(scroll);
-        screen.addView(label("VICE CITY  /  PRIVATE RADIO",11,MINT,true));
-        screen.addView(label("Vice Radio",39,WHITE,true));
-        TextView description=label("Tune into a broadcast already in progress.",15,MUTED,false);
-        description.setPadding(0,dp(2),0,dp(18));
-        screen.addView(description);
-        LinearLayout player=column(); player.setBackground(bg(PANEL,22)); player.setPadding(dp(16),dp(13),dp(16),dp(14));
-        player.addView(label("●  THE DIAL",11,PINK,true));
-        now=label("Ready to tune",23,WHITE,true);
-        now.setPadding(0,dp(6),0,0);
-        player.addView(now);
-        status=label("Choose a station or start a demo.",13,MUTED,false);
-        status.setPadding(0,dp(3),0,dp(8));
-        player.addView(status);
-        LinearLayout keys=new LinearLayout(this);
-        TextView prev=key("Previous",()->{if(controller!=null) controller.seekToPreviousMediaItem();});
-        play=key("Play",()->{if(controller!=null) { if(controller.getPlayWhenReady()) controller.pause(); else controller.play(); }});
-        TextView next=key("Next",()->{if(controller!=null) controller.seekToNextMediaItem();});
-        for(TextView key:Arrays.asList(prev,play,next)) {
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(48),1);
-            p.setMargins(dp(2),dp(2),dp(2),0);
-            keys.addView(key,p);
-        }
-        player.addView(keys); screen.addView(player);
+        scroll.addView(screen); setContentView(scroll);
 
-        TextView rule=label("Original demos play now. For a Rockstar station, add a recording or audio files you’re allowed to use. Audio stays on this phone.",14,MUTED,false);
-        rule.setPadding(0,dp(16),0,dp(12)); screen.addView(rule);
-        TextView source=key("Rockstar: radio previews and credits",()->startActivity(
-              new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.rockstargames.com/VI/music"))));
-        screen.addView(source,new LinearLayout.LayoutParams(-1,dp(48)));
-        TextView album=key("Soundtrack on YouTube Music",()->startActivity(
-              new Intent(Intent.ACTION_VIEW,Uri.parse("https://music.youtube.com/playlist?list=OLAK5uy_klZ0n7ymcxm6EuD5SYT67xg85Qvzjvfdk"))));
-        LinearLayout.LayoutParams albumParams=new LinearLayout.LayoutParams(-1,dp(48));
-        albumParams.topMargin=dp(6); screen.addView(album,albumParams);
-        rows=column(); screen.addView(rows);
+        FrameLayout poster=new FrameLayout(this);
+        ImageView art=new ImageView(this);
+        art.setImageResource(R.drawable.ocean_after_dark); art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        poster.addView(art,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout brand=column(); brand.setPadding(dp(21),dp(16),dp(14),dp(9));
+        poster.addView(brand,new FrameLayout.LayoutParams(-1,-1));
+        TextView edition=mono("V C   /   L E O N I D A",11,MINT); brand.addView(edition);
+        TextView vice=label("VICE",65,WHITE,true);
+        vice.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
+        vice.setLetterSpacing(-.075f); vice.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-2,-2);vp.topMargin=dp(12);
+        brand.addView(vice,vp);
+        TextView radio=label("RADIO",48,PINK,true);
+        radio.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
+        radio.setLetterSpacing(-.065f);radio.setIncludeFontPadding(false);
+        brand.addView(radio);
+        View rule=new View(this);rule.setBackgroundColor(MINT);
+        LinearLayout.LayoutParams line=new LinearLayout.LayoutParams(dp(40),dp(2));line.topMargin=dp(8);
+        brand.addView(rule,line);
+        TextView caption=mono("YOUR AFTER-DARK DIAL",10,WHITE);
+        LinearLayout.LayoutParams cap=new LinearLayout.LayoutParams(-2,-2);cap.topMargin=dp(8);brand.addView(caption,cap);
+        screen.addView(poster,new LinearLayout.LayoutParams(-1,dp(231)));
+
+        LinearLayout receiver=column(); receiver.setPadding(dp(16),dp(11),dp(16),dp(15));
+        receiver.setBackground(stroke(PANEL,LINE,5));
+        LinearLayout.LayoutParams rec=new LinearLayout.LayoutParams(-1,-2);rec.setMargins(dp(15),dp(-15),dp(15),dp(4));
+        screen.addView(receiver,rec);
+        LinearLayout panelBar=new LinearLayout(this); panelBar.setGravity(Gravity.CENTER_VERTICAL);
+        onAir=mono("◇  STANDBY",11,PINK);
+        pilot=mono("RX / 00",11,MINT);pilot.setGravity(Gravity.END);
+        panelBar.addView(onAir,new LinearLayout.LayoutParams(0,-2,1));panelBar.addView(pilot);
+        receiver.addView(panelBar);
+        now=label("Pick a station",28,WHITE,true);now.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
+        now.setMaxLines(1); now.setEllipsize(TextUtils.TruncateAt.END);now.setPadding(0,dp(8),0,0);
+        receiver.addView(now);
+        status=label("Try a demo or load your own music.",13,MUTED,false);
+        receiver.addView(status);
+        meter=new DialMeter(this); LinearLayout.LayoutParams met=new LinearLayout.LayoutParams(-1,dp(60));met.topMargin=dp(7);receiver.addView(meter,met);
+
+        LinearLayout keys=new LinearLayout(this); keys.setGravity(Gravity.CENTER_VERTICAL);
+        TextView prev=key("‹  PREV",()->{if(controller!=null) controller.seekToPreviousMediaItem();});
+        prev.setContentDescription("Previous station");
+        play=key("▶  PLAY",()->{if(controller!=null) { if(controller.getPlayWhenReady()) controller.pause(); else controller.play(); }});
+        play.setContentDescription("Play");
+        play.setTextColor(0xff210e23);
+        play.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x4480005e),
+            gradient(new int[]{0xffffb364,0xffff6ca5},7),null));
+        TextView next=key("NEXT  ›",()->{if(controller!=null) controller.seekToNextMediaItem();});
+        next.setContentDescription("Next station");
+        keys.addView(prev,new LinearLayout.LayoutParams(0,dp(49),1));
+        LinearLayout.LayoutParams middle=new LinearLayout.LayoutParams(0,dp(49),1.12f);middle.setMargins(dp(7),0,dp(7),0);
+        keys.addView(play,middle);
+        keys.addView(next,new LinearLayout.LayoutParams(0,dp(49),1));
+        receiver.addView(keys);
+
+        LinearLayout content=column();content.setPadding(dp(15),0,dp(15),0);screen.addView(content);
+        LinearLayout guide=new LinearLayout(this);guide.setGravity(Gravity.CENTER_VERTICAL);guide.setPadding(dp(12),dp(8),dp(10),dp(8));
+        guide.setBackground(stroke(0xff291830,0xff673650,5));
+        LinearLayout stack=column();stack.addView(mono("TUNE IN FOR REAL",10,GOLD));
+        TextView heading=label("Get the GTA VI music",17,WHITE,true);heading.setPadding(0,dp(3),0,0);stack.addView(heading);
+        guide.addView(stack,new LinearLayout.LayoutParams(0,-2,1));
+        TextView find=key("SOURCES  ↗",this::musicGuide);
+        guide.addView(find,new LinearLayout.LayoutParams(dp(119),dp(48)));
+        LinearLayout.LayoutParams strip=new LinearLayout.LayoutParams(-1,-2);strip.topMargin=dp(9);content.addView(guide,strip);
+        rows=column(); content.addView(rows);
         drawRows();
+    }
+
+    private void musicGuide() {
+        LinearLayout body=column(); body.setPadding(dp(19),dp(9),dp(19),dp(17));
+        guideSection(body,"01 / PLAY THE REAL SONGS",
+            "Open Spotify’s GTA hub and save a station playlist. Play it in Spotify on Android Auto. These are the songs, not the original radio mixes.",
+            "OPEN SPOTIFY HUB",SPOTIFY);
+        guideSection(body,"02 / HEAR ROCKSTAR’S RADIO",
+            "Rockstar’s web sampler includes the original radio sound for select stations. They’re previews, not full broadcasts or files to import.",
+            "OPEN OFFICIAL PREVIEWS",PREVIEWS);
+        guideSection(body,"03 / BUILD YOUR OWN ROTATION",
+            "Download purchased, DRM-free tracks to your computer, copy the files to this phone, then choose Add audio from a station’s menu. Music subscription downloads don’t work as import files.",
+            "ITUNES STORE DOWNLOAD GUIDE",BUY);
+        TextView alt=key("FLASH FM: FAN PLAYLIST  ↗",()->openUrl(FLASH));
+        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(49));ap.topMargin=dp(10);body.addView(alt,ap);
+        ScrollView scroll=new ScrollView(this);scroll.addView(body);
+        new AlertDialog.Builder(this).setTitle("Get on the air").setView(scroll).setPositiveButton("Done",null).show();
+    }
+
+    private void guideSection(LinearLayout body,String label,String desc,String action,String url){
+        TextView tag=mono(label,11,MINT);tag.setPadding(0,dp(10),0,dp(4));body.addView(tag);
+        TextView detail=label(desc,14,WHITE,false);detail.setPadding(0,0,0,dp(7));body.addView(detail);
+        body.addView(key(action,()->openUrl(url)),new LinearLayout.LayoutParams(-1,dp(49)));
+    }
+    private void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
+        catch (android.content.ActivityNotFoundException e){toast("No app can open this link.");}
     }
     private void drawRows() {
         if(rows==null || isDestroyed()) return;
         rows.removeAllViews();
-        section("PLAYABLE NOW");
+        section("01 / ON THE DIAL","Available now");
         for(Stations.Station station:stations.playable()) append(station,true);
-        section("GTA VI CATALOG");
+        section("02 / LEONIDA FREQUENCIES","GTA VI station catalog");
+        TextView tip=label("Use Sources to find station songs or add your audio.",13,MUTED,false);
+        tip.setPadding(0,0,0,dp(7));rows.addView(tip);
         for(Stations.Station station:stations.catalog) if(!station.demo() && stations.clips(station).isEmpty()) append(station,false);
     }
-    private void section(String name) {
-        TextView header=label(name,12,MINT,true);
-        header.setPadding(0,dp(19),0,dp(4)); rows.addView(header);
+    private void section(String code,String name) {
+        TextView badge=mono(code,10,MINT);badge.setPadding(0,dp(21),0,dp(2));rows.addView(badge);
+        TextView header=label(name,23,WHITE,true);
+        header.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));header.setPadding(0,0,0,dp(5));rows.addView(header);
     }
     private void append(Stations.Station station, boolean playable) {
-        LinearLayout line=new LinearLayout(this);
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        line.setPadding(dp(13),dp(5),dp(5),dp(5)); line.setBackground(bg(PANEL,14));
-        LinearLayout.LayoutParams card=new LinearLayout.LayoutParams(-1,-2); card.topMargin=dp(6);
-        LinearLayout info=column(); info.setPadding(0,dp(6),dp(6),dp(6));
-        info.addView(label(station.name(),16,WHITE,true));
-        info.addView(label(station.genre()+(playable && !station.demo()?" • Your audio":""),12,MUTED,false));
+        LinearLayout line=new LinearLayout(this);line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(dp(9),dp(4),dp(4),dp(4));line.setBackground(stroke(0xff1b1328,LINE,4));
+        LinearLayout.LayoutParams card=new LinearLayout.LayoutParams(-1,-2); card.topMargin=dp(4);
+        ImageView tile=new ImageView(this);
+        byte[] bytes=StationArt.tile(station);
+        tile.setImageBitmap(BitmapFactory.decodeByteArray(bytes,0,bytes.length));
+        tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        line.addView(tile,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        LinearLayout info=column(); info.setPadding(dp(10),dp(6),dp(4),dp(6));
+        TextView stationName=label(station.name(),16,WHITE,true);stationName.setMaxLines(2);info.addView(stationName);
+        TextView stationGenre=label(station.genre()+(playable&&!station.demo()?" · Imported":""),12,MUTED,false);
+        stationGenre.setMaxLines(1);stationGenre.setEllipsize(TextUtils.TruncateAt.END);info.addView(stationGenre);
         line.addView(info,new LinearLayout.LayoutParams(0,-2,1));
         if(playable) {
-            TextView tune=key("Tune",()->tune(station));
-            tune.setContentDescription("Tune to "+station.name());
-            line.addView(tune,new LinearLayout.LayoutParams(dp(60),dp(48)));
+            TextView tune=key("TUNE",()->tune(station));
+            tune.setTextColor(StationArt.accent(station.id()));tune.setContentDescription("Tune to "+station.name());
+            line.addView(tune,new LinearLayout.LayoutParams(dp(54),dp(48)));
         }
         if(!station.demo()) {
-            TextView importKey=key(playable?"Manage":"Add audio",()->{if(playable) manage(station); else pickAudio(station);});
-            importKey.setContentDescription((playable?"Manage ":"Add audio to ")+station.name());
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(88),dp(48)); lp.leftMargin=dp(4); line.addView(importKey,lp);
+            TextView importKey=key(playable?"EDIT":"SOURCES",()->{if(playable) manage(station); else stationSources(station);});
+            importKey.setContentDescription((playable?"Manage ":"Sources for ")+station.name());
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(playable?48:79),dp(48)); lp.leftMargin=dp(4); line.addView(importKey,lp);
         }
         rows.addView(line,card);
     }
+    private void stationSources(Stations.Station station) {
+        String url=MusicLinks.playlist(station.id());
+        List<String> options=new ArrayList<>();
+        List<Runnable> actions=new ArrayList<>();
+        if(url!=null) { options.add("Songs on Spotify · fan playlist"); actions.add(()->openUrl(url)); }
+        options.add("Add audio from this phone"); actions.add(()->pickAudio(station));
+        options.add("Rockstar’s station credits"); actions.add(()->openUrl(station.source()));
+        new AlertDialog.Builder(this).setTitle(station.name()).setItems(options.toArray(new String[0]),
+            (dialog,which)->actions.get(which).run()).setNegativeButton("Cancel",null).show();
+    }
     private void manage(Stations.Station station) {
-        String[] options={"Replace program","Remove program"};
-        new AlertDialog.Builder(this).setTitle(station.name()).setItems(options,(dialog,which)->{
+        String url=MusicLinks.playlist(station.id());
+        List<String> options=new ArrayList<>(Arrays.asList("Replace program","Remove program"));
+        if(url!=null) options.add("Songs on Spotify · fan playlist");
+        new AlertDialog.Builder(this).setTitle(station.name()).setItems(options.toArray(new String[0]),(dialog,which)->{
             if(which==0) pickAudio(station);
+            else if(which==2) openUrl(url);
             else new AlertDialog.Builder(this).setTitle("Remove imported audio?").setMessage("Your original files won’t be changed.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,w)->{
                     try { stations.clear(station); refresh(station.id()); } catch(Exception e) { toast(e.getMessage()); }
@@ -208,27 +294,43 @@ public final class MainActivity extends Activity {
         MediaItem current=controller.getCurrentMediaItem();
         Stations.Station station=current==null?null:stations.get(current.mediaId);
         boolean ready=controller.getPlayWhenReady();
-        now.setText(station==null?"Ready to tune":station.name());
+        now.setText(station==null?"Pick a station":station.name());
+        int slot=-1; List<Stations.Station> available=stations.playable();
+        if(station!=null) for(int i=0;i<available.size();i++) if(station.id().equals(available.get(i).id())) slot=i;
+        int tone=station==null?PINK:StationArt.accent(station.id());
+        meter.show(slot,available.size(),tone,ready);
+        pilot.setText(slot<0?"RX / 00":String.format(Locale.ROOT,"RX / %02d",slot+1));
+        onAir.setText(ready?"●  ON AIR":"◇  STANDBY");
+        onAir.setTextColor(tone);
         if(controller.getPlayerError()!=null) status.setText("Could not play this audio. Try replacing the file.");
-        else if(station==null) status.setText("Choose a station or start a demo.");
+        else if(station==null) status.setText("Try a demo or load your own music.");
         else if(ready && controller.getPlaybackState()==Player.STATE_BUFFERING) status.setText("Tuning…");
         else status.setText((ready?"On air":"Paused")+(station.demo()?"  •  Original demo":"  •  Your audio"));
-        play.setText(ready?"Pause":"Play");
+        play.setText(ready?"Ⅱ  PAUSE":"▶  PLAY"); play.setContentDescription(ready?"Pause":"Play");
     }
     private void toast(String text){ Toast.makeText(this,TextUtils.isEmpty(text)?"Could not finish the import.":text,Toast.LENGTH_LONG).show(); }
     private LinearLayout column(){ LinearLayout l=new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
-    private GradientDrawable bg(int c,int r){ GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));return d; }
+    private GradientDrawable gradient(int[] colors,int r){
+        GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,colors);d.setCornerRadius(dp(r));return d;
+    }
+    private GradientDrawable stroke(int c,int edge,int r){
+        GradientDrawable d=new GradientDrawable();d.setColor(c);d.setCornerRadius(dp(r));d.setStroke(dp(1),edge);return d;
+    }
     private TextView label(String value,int size,int color,boolean bold) {
         TextView v=new TextView(this);v.setText(value);v.setTextSize(size);v.setTextColor(color);
         if(bold) v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         return v;
     }
+    private TextView mono(String value,int size,int color) {
+        TextView v=label(value,size,color,true);v.setTypeface(Typeface.create("monospace",Typeface.BOLD));v.setLetterSpacing(.09f);return v;
+    }
     private TextView key(String value,Runnable action) {
         android.widget.Button v=new android.widget.Button(this);
-        v.setText(value);v.setTextColor(WHITE);v.setTextSize(13);v.setAllCaps(false);
+        v.setText(value);v.setTextColor(WHITE);v.setTextSize(11);v.setAllCaps(false);
+        v.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));v.setLetterSpacing(.045f);
         v.setMinWidth(0);v.setMinimumWidth(0);v.setPadding(dp(4),0,dp(4),0);
-        v.setGravity(Gravity.CENTER);v.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x4489ffe7),bg(0xff393153,12),null));
+        v.setGravity(Gravity.CENTER);v.setSingleLine(true);
+        v.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x4489ffe7),stroke(0xff32213a,0xff684258,6),null));
         v.setOnClickListener(x->action.run());return v;
     }
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}

@@ -57,6 +57,7 @@ public final class RadioService extends MediaLibraryService {
     private MediaItem stationItem(Stations.Station s) {
         return new MediaItem.Builder().setMediaId(s.id()).setMediaMetadata(
                 new MediaMetadata.Builder().setTitle(s.name()).setArtist(s.genre())
+                        .setArtworkData(StationArt.tile(s), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
                         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION).setIsBrowsable(false).setIsPlayable(true).build()).build();
     }
     private MediaItem folder(String id,String name) {

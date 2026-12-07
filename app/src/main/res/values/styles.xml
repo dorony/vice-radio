@@ -1,9 +1,9 @@
 <resources>
   <style name="ViceTheme" parent="android:style/Theme.Material.NoActionBar">
-    <item name="android:windowBackground">#111020</item>
-    <item name="android:statusBarColor">#111020</item>
-    <item name="android:navigationBarColor">#111020</item>
-    <item name="android:colorAccent">#FF75B8</item>
+    <item name="android:windowBackground">#0F0B1D</item>
+    <item name="android:statusBarColor">#0F0B1D</item>
+    <item name="android:navigationBarColor">#0F0B1D</item>
+    <item name="android:colorAccent">#FF6DA8</item>
     <item name="android:fontFamily">sans-serif</item>
   </style>
 </resources>
