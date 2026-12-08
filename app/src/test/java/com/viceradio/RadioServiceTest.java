@@ -1,6 +1,5 @@
 package com.viceradio;
 
-import android.app.Application;
 import android.os.Looper;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession;
@@ -15,46 +14,31 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, application = Application.class)
+@Config(sdk = 34, application = android.app.Application.class)
 public class RadioServiceTest {
-    @Test public void catalogMakesAllStationsPlayableWithTheExpectedSource() throws Exception {
-        Application app=RuntimeEnvironment.getApplication();
-        Stations stations=new Stations(app);
-        assertEquals(23,stations.catalog.stream().filter(s->!s.demo()).count());
-        assertEquals(26,stations.playable().size());
-        assertEquals(19645000L, stations.clips(stations.get("flash-fm")).get(0).duration());
-        for(Stations.Station s:stations.playable()) {
-            var clip=stations.clips(s).get(0);
-            if (s.demo()) {
-                try(var audio=app.getAssets().open(s.asset())) { assertTrue(audio.read()>=0); }
-                assertEquals("asset",clip.uri().getScheme());
-            } else {
-                assertTrue(GtaMusic.isOnline(clip.uri()));
-                assertTrue(clip.duration()>0);
-            }
+    @Test public void catalogOnlyIncludesThe23OnlineStations() {
+        Stations stations=new Stations(RuntimeEnvironment.getApplication());
+        assertEquals(23,stations.catalog.size());
+        assertNull(stations.get("demo-neon-drive"));
+        assertNotNull(stations.get("wktt"));
+        assertNotNull(stations.get("the-wipe"));
+        for (var station:stations.catalog) {
+            var broadcast=GtaMusic.station(station.id());
+            assertEquals("https",broadcast.uri().getScheme());
+            assertEquals("audio.gtamusic.fun",broadcast.uri().getHost());
+            assertTrue(broadcast.durationMs()>0);
         }
     }
-
+    @Test public void savedRealStationSurvivesUpdateButOldDemoFallsBackToFlash() {
+        Stations stations=new Stations(RuntimeEnvironment.getApplication());
+        stations.saveStation("demo-after-hours");
+        assertEquals("flash-fm",stations.savedStation());
+        stations.saveStation("wktt");
+        assertEquals("wktt",stations.savedStation());
+    }
     @Test public void onlineCueFollowsTheSharedClock() {
         assertEquals(new BroadcastClock.Cue(0,345),GtaMusic.cue(120345,120000));
         assertEquals(new BroadcastClock.Cue(0,0),GtaMusic.cue(240000,120000));
-    }
-    @Test public void importedRecordingOverridesOnlineSourceUntilRemoved() throws Exception {
-        Application app=RuntimeEnvironment.getApplication();
-        String name="64efe2fe-3af7-4d97-80a4-b151fd4d7569.audio";
-        java.io.File dir=new java.io.File(app.getFilesDir(),"programs");
-        assertTrue(dir.isDirectory() || dir.mkdirs());
-        java.io.File f=new java.io.File(dir,name);
-        assertTrue(f.createNewFile());
-        String row=new org.json.JSONArray().put(new org.json.JSONObject().put("file",name)
-                .put("ms",30000).put("title","Example")).toString();
-        app.getSharedPreferences("stations",0).edit().putString("program:wktt",row).apply();
-        Stations stations=new Stations(app);
-        var wktt=stations.get("wktt");
-        assertEquals("file",stations.clips(wktt).get(0).uri().getScheme());
-        stations.clear(wktt);
-        assertTrue(GtaMusic.isOnline(stations.clips(wktt).get(0).uri()));
-        assertFalse(f.exists());
     }
 
     @Test public void playerCommandsWrapPlayableStationsAndNeverSeekWithinTheProgram() {
@@ -76,7 +60,10 @@ public class RadioServiceTest {
             assertEquals("afrobank-fm",player.getCurrentMediaItem().mediaId);
             player.seekToPrevious();
             shadowOf(Looper.getMainLooper()).idle();
-            assertEquals("demo-coastline",player.getCurrentMediaItem().mediaId);
+            assertEquals("wktt",player.getCurrentMediaItem().mediaId);
+            player.seekToNext();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("afrobank-fm",player.getCurrentMediaItem().mediaId);
         } finally {
             svc.destroy();
         }

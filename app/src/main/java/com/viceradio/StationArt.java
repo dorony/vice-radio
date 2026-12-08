@@ -13,9 +13,6 @@ final class StationArt {
     }
     static String call(String id) {
         switch(id) {
-            case "demo-neon-drive":return "ND";
-            case "demo-after-hours":return "AH";
-            case "demo-coastline":return "CL";
             case "flash-fm":return "FLASH";
             case "v-rock":return "VROCK";
             case "the-chamber-106-6":return "106.6";
@@ -46,7 +43,7 @@ final class StationArt {
         String call=call(s.id());while(p.measureText(call)>155)p.setTextSize(p.getTextSize()-1);
         c.drawText(call,90,104,p);
         p.setTypeface(Typeface.MONOSPACE);p.setTextSize(9);
-        c.drawText(s.demo()?"ORIGINAL DEMO":"V I C E   R A D I O",90,145,p);
+        c.drawText("V I C E   R A D I O",90,145,p);
         p.setAlpha(105);c.drawRect(34,151,146,153,p);
         ByteArrayOutputStream out=new ByteArrayOutputStream();
         b.compress(Bitmap.CompressFormat.JPEG,83,out); b.recycle();

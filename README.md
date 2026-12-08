@@ -1,28 +1,17 @@
 # Vice Radio
 
-Private Android Auto radio app with online stations and offline playback. Unofficial and not affiliated with Rockstar Games, Take-Two or Google.
+Private Android Auto radio app for the 23 GTA VI stations, including WKTT and The Wipe. Unofficial and not affiliated with Rockstar Games, Take-Two, or Google.
 
 ## Use it
 
-1. Sideload the signed APK on your Android phone and open Vice Radio while parked. Tap **Tune** on a GTA VI station to stream it, or an **Original demo** to test offline playback.
-2. In the phone's **Android Auto settings → Version**, tap the version panel repeatedly (normally ten taps) to enable developer mode. From the three-dot menu, open **Developer settings**, then enable **Unknown sources** for sideloaded media apps. Reconnect the parked car and open **Vice Radio** in the Android Auto app list. Disable Unknown sources when you no longer need sideloaded apps.
-3. On the car display, open **GTA VI stations** (online) or **Original demo stations** (offline). Select one, then test the steering-wheel next/previous media buttons. A short press should advance the station, not seek within it. Some vehicles reserve those keys for their tuner; if so, switch stations using Vice Radio's on-screen station list. These are standard Android media controls, not CAN-bus / direct steering wheel integration.
-4. To add music while parked, find a GTA VI station in the phone's list, tap **Sources → Add audio from this phone**, and select a full recording or audio files you have permission to use. Supported unencrypted audio files include typical MP3, AAC/M4A, FLAC and other formats supported by the phone/Media3. Choose a single complete recording to preserve DJ, ad and track order; if selecting multiple, the document provider's selection order is used. Confirm their order yourself before importing if it matters. The app copies selections to its private storage and doesn't change the originals. Imported audio takes priority over the online broadcast for that station and works offline.
-5. The schedule advances with wall time even when not playing, so returning to a station tunes to wherever its rotation has reached. Every station's phase is independent. Pause and resume retunes to the live position rather than picking up the paused position.
+1. Install the signed APK on your Android phone. Open Vice Radio and pick a station, or tap **Play** to tune to your last station. On fresh installs, **Play** starts on Flash FM.
+2. For sideloaded media apps, open the phone’s **Android Auto settings**, tap **Version** repeatedly to enable developer mode, and turn on **Developer settings → Unknown sources** from the three-dot menu. Reconnect while parked.
+3. On the car display, open **Vice Radio → GTA VI stations**. Your steering-wheel next/previous buttons should switch stations if the car routes them to Android Auto. The station list is always available on the car display.
+4. Every station runs on a shared clock, so tuning in or returning after a pause resumes at the current part of the broadcast.
 
-## Get the GTA VI music
+## Audio
 
-- **Native playback:** all 23 stations, including WKTT and The Wipe, stream from the [GTA Music fan player](https://gtamusic.fun/gta-6-radio-stations/). This needs a data connection; third-party availability may change.
-- **Music-only alternative:** open [Spotify’s Grand Theft Auto hub](https://spotify.link/grandtheftauto), save the station playlists, then use Spotify on Android Auto. Vice Radio also links 21 separately labeled fan-curated alternatives, one per music station. They may omit unavailable tracks and do not include DJs, ads or game radio audio.
-- **Play the tracks inside Vice Radio:** obtain legitimate DRM-free audio files, for example music purchased and downloaded in the [iTunes Store](https://support.apple.com/en-il/118286), then transfer the files to the phone. Subscription downloads are not normal importable files. Put the tracks on a station using **Sources → Add audio from this phone**. The purchase availability of the exact album depends on the user's storefront. The album is separate from the many licensed tracks across the in-game stations.
-- **Hear the original radio sound:** [Rockstar’s station sampler](https://www.rockstargames.com/VI/music) offers official previews. It is not a full broadcast or an importable recording.
-
-## Content provenance and limits
-
-- The catalog contains 23 stations (21 music, 2 talk) from [Rockstar's GTA VI credits](https://www.rockstargames.com/VI/credits). Separate show/segment credits such as Honey FM's Liquid City are not represented as separate stations. Podcasts and other bonus content are not radio dial entries.
-- The catalog contains station metadata, not recordings. Rockstar's [official music page](https://www.rockstargames.com/VI/music) offers samples and links to separately released tracks. [Spotify's official destination](https://newsroom.spotify.com/2026-11-20/grand-theft-auto-vi-spotify/) offers music playlists, not files or complete in-game radio airchecks. No permission to bundle a complete broadcast has been verified, so there is no Rockstar audio in the APK or repository. No extraction, download workaround, or Spotify playback is built into the app.
-- Three synthetic demos are original, generated by `tools/make_demos.py`. They are labeled as demos both on the phone and in the car. Neither APK nor source uses Rockstar artwork. The dusk city illustration is original and generated reproducibly with `tools/make_cover.py`; station tiles are drawn by the app.
-- Online stations use Internet permission to reach GTA Music. Vice Radio requires no account, adds no analytics, and works offline with imported audio or original demos. Imported audio stays on the phone; Android backup is disabled for app data. Uninstalling deletes imported copies, not your originals.
+The [GTA Music fan player](https://gtamusic.fun/gta-6-radio-stations/) supplies the online feeds. Playback needs an internet connection, and feed availability can change. The APK and repository contain no GTA audio recordings, and the app does not rehost audio. The phone illustration and station tiles are original. No account or subscription is required. Vice Radio adds no analytics.
 
 ## Development
 

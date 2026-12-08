@@ -7,7 +7,6 @@ import java.util.Map;
  *  No recordings are included with Vice Radio; this external source can change. */
 final class GtaMusic {
     private static final String AUDIO = "https://audio.gtamusic.fun/stations/";
-    static final String PAGE = "https://gtamusic.fun/gta-6-radio-stations/";
     record Broadcast(String fileId, long durationMs) {
         Uri uri() { return Uri.parse(AUDIO + fileId + ".m4a"); }
     }
@@ -38,9 +37,6 @@ final class GtaMusic {
     );
     private GtaMusic() {}
     static Broadcast station(String id) { return STATIONS.get(id); }
-    static boolean isOnline(Uri uri) {
-        return "https".equals(uri.getScheme()) && "audio.gtamusic.fun".equals(uri.getHost());
-    }
     static BroadcastClock.Cue cue(long nowMs, long durationMs) {
         return new BroadcastClock.Cue(0, Math.floorMod(nowMs, durationMs));
     }
