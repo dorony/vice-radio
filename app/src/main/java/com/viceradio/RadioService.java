@@ -2,6 +2,7 @@ package com.viceradio;
 
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.os.Bundle;
 import androidx.annotation.OptIn;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
@@ -19,7 +20,9 @@ import java.util.*;
 
 @OptIn(markerClass=UnstableApi.class)
 public final class RadioService extends MediaLibraryService {
-    static final String ROOT="vice:root", READY="vice:ready";
+    static final String ROOT="vice:root:station-art", STATIONS="vice:stations:grid";
+    private static final String LEGACY_ROOT="vice:root", LEGACY_STATIONS="vice:ready";
+    private static final String LEGACY_DEMOS="vice:demos";
     private ExoPlayer exo;
     private Stations stations;
     private MediaLibrarySession library;
@@ -55,12 +58,14 @@ public final class RadioService extends MediaLibraryService {
     private MediaItem stationItem(Stations.Station s) {
         return new MediaItem.Builder().setMediaId(s.id()).setMediaMetadata(
                 new MediaMetadata.Builder().setTitle(s.name()).setArtist(s.genre())
-                        .setArtworkData(StationArt.tile(s), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                        .setArtworkUri(StationArt.uri(this,s.id()))
                         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION).setIsBrowsable(false).setIsPlayable(true).build()).build();
     }
     private MediaItem folder(String id,String name) {
+        Bundle style=new Bundle();
+        style.putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE,MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM);
         return new MediaItem.Builder().setMediaId(id).setMediaMetadata(new MediaMetadata.Builder()
-                .setTitle(name).setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS)
+                .setTitle(name).setExtras(style).setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS)
                 .setIsBrowsable(true).setIsPlayable(false).build()).build();
     }
     private Program program(Stations.Station s) {
@@ -132,6 +137,18 @@ public final class RadioService extends MediaLibraryService {
         }
     }
 
+    List<MediaItem> browseItems(String parent) {
+        if (ROOT.equals(parent) || LEGACY_ROOT.equals(parent))
+            return Collections.singletonList(folder(STATIONS,"Stations"));
+        if (LEGACY_DEMOS.equals(parent)) return Collections.emptyList();
+        if (STATIONS.equals(parent) || LEGACY_STATIONS.equals(parent)) {
+            List<MediaItem> list=new ArrayList<>();
+            for (Stations.Station station:stations.catalog) list.add(stationItem(station));
+            return list;
+        }
+        return null;
+    }
+
     private final class Callbacks implements MediaLibrarySession.Callback {
         @Override public MediaSession.ConnectionResult onConnect(MediaSession session,MediaSession.ControllerInfo info) {
             if(info.getUid()==getApplicationInfo().uid)
@@ -162,7 +179,8 @@ public final class RadioService extends MediaLibraryService {
         }
         @Override public ListenableFuture<LibraryResult<MediaItem>> onGetItem(MediaLibrarySession session,
                 MediaSession.ControllerInfo info,String id) {
-            MediaItem item=ROOT.equals(id)?folder(ROOT,"Vice Radio"):READY.equals(id)?folder(READY,"GTA VI stations"):null;
+            MediaItem item=ROOT.equals(id)||LEGACY_ROOT.equals(id)?folder(id,"Vice Radio"):
+                    STATIONS.equals(id)||LEGACY_STATIONS.equals(id)?folder(id,"Stations"):null;
             if(item==null) {
                 Stations.Station s=stations.get(id);
                 if(s!=null) item=stationItem(s);
@@ -171,12 +189,8 @@ public final class RadioService extends MediaLibraryService {
         }
         @Override public ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> onGetChildren(MediaLibrarySession session,
                 MediaSession.ControllerInfo info,String parent,int page,int size,LibraryParams params) {
-            List<MediaItem> list=new ArrayList<>();
-            if(ROOT.equals(parent)) {
-                list.add(folder(READY,"GTA VI stations"));
-            } else if(READY.equals(parent)) {
-                for(Stations.Station s:stations.catalog) list.add(stationItem(s));
-            } else return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_BAD_VALUE));
+            List<MediaItem> list=browseItems(parent);
+            if (list==null) return Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_BAD_VALUE));
             int from=(int)Math.min(list.size(),(long)page*size);
             int to=(int)Math.min(list.size(),(long)from+size);
             return Futures.immediateFuture(LibraryResult.ofItemList(list.subList(from,to),params));

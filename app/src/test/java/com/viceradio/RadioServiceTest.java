@@ -41,6 +41,35 @@ public class RadioServiceTest {
         assertEquals(new BroadcastClock.Cue(0,0),GtaMusic.cue(240000,120000));
     }
 
+    @Test public void carBrowserReturnsOnlyTheStationGridWithUniqueLocalArtwork() throws Exception {
+        ServiceController<RadioService> svc=Robolectric.buildService(RadioService.class).create();
+        try {
+            RadioService radio=svc.get();
+            var root=radio.browseItems(RadioService.ROOT);
+            assertEquals(1,root.size());
+            assertEquals("Stations",root.get(0).mediaMetadata.title.toString());
+            assertEquals(2,root.get(0).mediaMetadata.extras.getInt("android.media.browse.CONTENT_STYLE_PLAYABLE_HINT"));
+            assertEquals(RadioService.STATIONS,radio.browseItems("vice:root").get(0).mediaId);
+            assertTrue(radio.browseItems("vice:demos").isEmpty());
+            var grid=radio.browseItems(root.get(0).mediaId);
+            assertEquals(23,grid.size());
+            assertEquals(23,radio.browseItems("vice:ready").size());
+            var coverUris=new java.util.HashSet<android.net.Uri>();
+            for (var station:grid) {
+                assertTrue(station.mediaMetadata.isPlayable);
+                var uri=station.mediaMetadata.artworkUri;
+                assertEquals("android.resource",uri.getScheme());
+                assertTrue(coverUris.add(uri));
+                try (var artwork=radio.getContentResolver().openInputStream(uri)) {
+                    assertNotNull(station.mediaId,artwork);
+                    assertTrue(station.mediaId,artwork.read()!=-1);
+                }
+            }
+        } finally {
+            svc.destroy();
+        }
+    }
+
     @Test public void playerCommandsWrapPlayableStationsAndNeverSeekWithinTheProgram() {
         ServiceController<RadioService> svc=Robolectric.buildService(RadioService.class).create();
         try {
@@ -55,12 +84,15 @@ public class RadioServiceTest {
             player.seekToNext();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("back-country-radio",player.getCurrentMediaItem().mediaId);
+            var backCover=player.getCurrentMediaItem().mediaMetadata.artworkUri;
+            assertEquals(StationArt.uri(svc.get(),"back-country-radio"),backCover);
             player.seekToPreviousMediaItem();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("afrobank-fm",player.getCurrentMediaItem().mediaId);
             player.seekToPrevious();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("wktt",player.getCurrentMediaItem().mediaId);
+            assertNotEquals(backCover,player.getCurrentMediaItem().mediaMetadata.artworkUri);
             player.seekToNext();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("afrobank-fm",player.getCurrentMediaItem().mediaId);

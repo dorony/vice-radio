@@ -3,7 +3,6 @@ package com.viceradio;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.graphics.Typeface;
-import android.graphics.BitmapFactory;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -141,8 +140,8 @@ public final class MainActivity extends Activity {
         line.setPadding(dp(9),dp(4),dp(4),dp(4));line.setBackground(stroke(0xff1b1328,LINE,4));
         LinearLayout.LayoutParams card=new LinearLayout.LayoutParams(-1,-2); card.topMargin=dp(4);
         ImageView tile=new ImageView(this);
-        byte[] bytes=StationArt.tile(station);
-        tile.setImageBitmap(BitmapFactory.decodeByteArray(bytes,0,bytes.length));
+        tile.setImageResource(StationArt.image(this,station.id()));
+        tile.setScaleType(ImageView.ScaleType.CENTER_CROP);
         tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         line.addView(tile,new LinearLayout.LayoutParams(dp(48),dp(48)));
         LinearLayout info=column(); info.setPadding(dp(10),dp(6),dp(4),dp(6));
