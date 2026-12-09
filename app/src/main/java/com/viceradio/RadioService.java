@@ -112,6 +112,9 @@ public final class RadioService extends MediaLibraryService {
     }
 
     private final class RadioPlayer extends ForwardingSimpleBasePlayer {
+        private final MediaItem.LiveConfiguration liveDial =
+                new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(0).build();
+
         RadioPlayer(Player player) { super(player); }
         @Override protected State getState() {
             State s=super.getState();
@@ -122,7 +125,30 @@ public final class RadioService extends MediaLibraryService {
                 .addAll(Player.COMMAND_SEEK_TO_NEXT,Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
                     Player.COMMAND_SEEK_TO_PREVIOUS,Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
                 .build();
-            return s.buildUpon().setAvailableCommands(c).build();
+            State.Builder radio=s.buildUpon().setAvailableCommands(c);
+            if (!s.timeline.isEmpty()) {
+                // The recording length and wall-clock seek are internal to ExoPlayer.
+                // Car controllers see a live, non-seekable station, not a long file.
+                List<MediaItemData> liveItems=new ArrayList<>();
+                for (MediaItemData item:s.getPlaylist()) {
+                    liveItems.add(item.buildUpon()
+                            .setLiveConfiguration(liveDial)
+                            .setIsSeekable(false)
+                            .setIsDynamic(true)
+                            .setDefaultPositionUs(0)
+                            .setDurationUs(C.TIME_UNSET)
+                            .setPositionInFirstPeriodUs(0)
+                            .setPeriods(Collections.emptyList())
+                            .build());
+                }
+                radio.setPlaylist(liveItems)
+                        .setContentPositionMs(PositionSupplier.ZERO)
+                        .setContentBufferedPositionMs(PositionSupplier.ZERO)
+                        .setTotalBufferedDurationMs(PositionSupplier.ZERO);
+                if (s.hasPositionDiscontinuity)
+                    radio.setPositionDiscontinuity(s.positionDiscontinuityReason,0);
+            }
+            return radio.build();
         }
         @Override protected ListenableFuture<?> handleSeek(int index,long position,int command) {
             if(command==Player.COMMAND_SEEK_TO_NEXT || command==Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM) stepStation(1);

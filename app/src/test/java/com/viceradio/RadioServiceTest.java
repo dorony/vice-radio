@@ -81,6 +81,10 @@ public class RadioServiceTest {
             player.seekToNextMediaItem();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("afrobank-fm",player.getCurrentMediaItem().mediaId);
+            assertTrue(player.isCurrentMediaItemLive());
+            assertFalse(player.isCurrentMediaItemSeekable());
+            assertEquals(androidx.media3.common.C.TIME_UNSET,player.getDuration());
+            assertEquals(0,player.getCurrentPosition());
             player.seekToNext();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("back-country-radio",player.getCurrentMediaItem().mediaId);
