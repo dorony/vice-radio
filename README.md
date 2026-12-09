@@ -1,6 +1,8 @@
 # Vice Radio
 
-Private Android Auto radio app for the 23 GTA VI stations, including WKTT and The Wipe. Unofficial and not affiliated with Rockstar Games, Take-Two, or Google.
+Android Auto radio app for the 23 GTA VI stations, including WKTT and The Wipe. Unofficial and not affiliated with Rockstar Games, Take-Two, or Google.
+
+[Download the APK and read the setup guide](https://dorony.github.io/vice-radio/).
 
 ## Use it
 
